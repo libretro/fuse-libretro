@@ -402,6 +402,23 @@ else ifeq ($(platform), libnx)
    CFLAGS += -std=gnu11
    STATIC_LINKING = 1
 
+# Nintendo Switch 2 (libounce)
+else ifeq ($(platform), libounce)
+	include $(DEVKITPRO)/libounce/switch2_rules
+	TARGET := $(TARGET_NAME)_libretro_$(platform).elf
+	TARGET_NRO := $(TARGET:.elf=.nro)
+
+	# CPPFLAGS is from toolchain
+	CFLAGS += -O3 -fomit-frame-pointer -ffast-math $(CPPFLAGS)
+	CFLAGS += -DHAVE_LIBNX
+	CFLAGS += -ftree-vectorize
+
+	CXXFLAGS += $(CFLAGS)
+
+	fpic = -fPIC
+	LDFLAGS += -shared
+	LDFLAGS += -Wl,-soname,$(TARGET_NRO)
+
 # emscripten
 else ifeq ($(platform), emscripten)
 	TARGET := $(TARGET_NAME)_libretro_emscripten.bc
@@ -573,6 +590,10 @@ include $(THEOS_MAKE_PATH)/library.mk
 else
 all: $(TARGET)
 
+ifeq ($(platform), libounce)
+all: $(TARGET_NRO)
+endif
+
 # Every object depends on the generated config headers: this build has no
 # header dependency tracking, so a template change must rebuild the world,
 # and under -j the copy rules must run before any compile rather than
@@ -600,7 +621,7 @@ clean-objs:
 
 clean:
 	rm -f $(OBJS)
-	rm -f $(TARGET)
+	rm -f $(TARGET) $(TARGET_NRO)
 
 .PHONY: clean clean-objs FORCE
 
