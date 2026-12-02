@@ -85,7 +85,7 @@ include:
 
   # Nintendo Switch 2
   - project: 'libretro-infrastructure/ci-templates'
-    file: '/libounce-make.yml
+    file: '/libounce-make.yml'
 
   # tvOS (AppleTV)
   - project: 'libretro-infrastructure/ci-templates'
